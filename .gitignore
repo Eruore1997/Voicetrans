@@ -1,0 +1,11 @@
+skills/
+node_modules/
+.next/
+download/
+upload/
+db/
+*.log
+.env
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
