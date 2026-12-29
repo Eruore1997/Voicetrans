@@ -70,6 +70,20 @@ function isRateLimit(err: unknown): boolean {
   return msg.includes("429") || msg.toLowerCase().includes("too many requests");
 }
 
+/** The host has no z-ai credentials: every voice/LLM call fails the same way. */
+export function isMissingConfig(err: unknown): boolean {
+  const msg = String((err as Error)?.message || err);
+  return msg.includes("Configuration file not found");
+}
+
+export function missingConfigMessage(): string {
+  return (
+    "Voice services are not configured on this host. VoiceTrans needs a .z-ai-config file " +
+    "(JSON containing baseUrl and apiKey for the z-ai services) in the app directory, the home " +
+    "directory, or /etc. See the README section \"Voice service credentials\" for details."
+  );
+}
+
 /** Retry a call on rate-limit errors with growing pauses (TTS/ASR quotas are tight). */
 async function withRetry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
   let lastErr: unknown;
@@ -116,6 +130,7 @@ export async function transcribeAudio(audioBase64: string): Promise<string> {
     if (text) return text;
     throw new Error("ASR returned empty text");
   } catch (sdkErr) {
+    if (isMissingConfig(sdkErr)) throw new Error(missingConfigMessage());
     // CLI fallback
     try {
       const id = randomUUID();
@@ -177,6 +192,7 @@ export async function synthesizeSpeech(
     if (!buffer || buffer.length < 1000) throw new Error("TTS returned empty audio");
     return { buffer, mime: "audio/wav" };
   } catch (sdkErr) {
+    if (isMissingConfig(sdkErr)) throw new Error(missingConfigMessage());
     try {
       const id = randomUUID();
       const outPath = join(tmpdir(), `vt-tts-${id}.wav`);
@@ -218,6 +234,7 @@ export async function chatComplete(system: string, user: string): Promise<string
     if (!content || !content.trim()) throw new Error("LLM returned empty content");
     return content.trim();
   } catch (sdkErr) {
+    if (isMissingConfig(sdkErr)) throw new Error(missingConfigMessage());
     try {
       const id = randomUUID();
       const outPath = join(tmpdir(), `vt-chat-${id}.json`);
