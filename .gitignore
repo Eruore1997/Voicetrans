@@ -1,11 +1,15 @@
 skills/
 node_modules/
 .next/
+.zcode-site/
+.zcode-site.json
 download/
 upload/
 db/
 *.log
 .env
+.z-ai-config
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+bun.lock

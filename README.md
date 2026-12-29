@@ -61,8 +61,23 @@ npm run dev
 ```
 
 The app calls z-ai services (ASR / translation / TTS) server-side through
-`z-ai-web-dev-sdk` (already configured in this environment) and falls back to the
-`z-ai` CLI when the SDK is unavailable — no API keys are required out of the box.
+`z-ai-web-dev-sdk` and falls back to the `z-ai` CLI when the SDK is unavailable.
+
+### Voice service credentials
+
+The z-ai SDK authenticates with a `.z-ai-config` JSON file containing at least
+`baseUrl` and `apiKey`. On startup it looks in this order:
+
+1. the app directory (`<project>/.z-ai-config`)
+2. your home directory (`~/.z-ai-config`)
+3. the system path (`/etc/.z-ai-config`)
+
+If the file is missing, the UI shows a "Voice services are not configured on this
+host" banner and every speech/translation request fails with that message. Environments
+that already provide the file (such as the z-ai development sandbox) work with no extra
+setup; on any other machine or host, place a valid `.z-ai-config` where the SDK can find
+it before starting the server. The file holds service credentials — never commit it to
+git and never bundle it into a public deployment.
 
 ### Optional: true voice cloning (ElevenLabs)
 
