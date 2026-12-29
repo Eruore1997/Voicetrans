@@ -606,3 +606,10 @@ input[type="range"] { width: 100%; accent-color: var(--indigo); }
   .chat-area { padding: 14px 10px 8px; }
   .two-col { grid-template-columns: 1fr; }
 }
+
+/* services-unavailable banner variant */
+.setup-banner.services-banner {
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #7f1d1d;
+}
