@@ -94,6 +94,7 @@ export default function VoiceTransApp() {
   const [setupOpen, setSetupOpen] = useState(false);
   const [interimText, setInterimText] = useState<string | null>(null);
   const [interimSide, setInterimSide] = useState<Side | null>(null);
+  const [servicesNote, setServicesNote] = useState<string | null>(null);
 
   const recorderRef = useRef<MicRecorder | null>(null);
   const runningRef = useRef(false);
@@ -248,20 +249,33 @@ export default function VoiceTransApp() {
               110000
             );
           } catch (e) {
+            const msg = (e as Error).message;
             setMessages((prev) =>
               prev.map((m) =>
-                m.id === tempId ? { ...m, state: "error", errorText: (e as Error).message } : m
+                m.id === tempId
+                  ? { ...m, state: "error", errorText: msg.includes("not configured") ? "Voice services unavailable on this host." : msg }
+                  : m
               )
             );
-            setError((e as Error).message);
+            if (msg.includes("not configured")) {
+              setServicesNote(msg);
+            } else {
+              setError(msg);
+            }
             return;
           }
           if (!res.ok) {
+            const errText = res.error || "Processing failed";
             setMessages((prev) =>
               prev.map((m) =>
-                m.id === tempId ? { ...m, state: "error", errorText: res.error || "Processing failed" } : m
+                m.id === tempId
+                  ? { ...m, state: "error", errorText: errText.includes("not configured") ? "Voice services unavailable on this host." : errText }
+                  : m
               )
             );
+            if (errText.includes("not configured")) {
+              setServicesNote(errText);
+            }
             return;
           }
           pendingAudioRef.current.delete(tempId);
@@ -593,6 +607,13 @@ export default function VoiceTransApp() {
             Voice match not run yet — translations will use the default preset ({myVoiceLabel}).
           </span>
           <button onClick={() => setSetupOpen(true)}>Match my voice now</button>
+        </div>
+      ) : null}
+
+      {servicesNote ? (
+        <div className="setup-banner services-banner">
+          <span>{servicesNote}</span>
+          <button onClick={() => setServicesNote(null)}>Dismiss</button>
         </div>
       ) : null}
 
